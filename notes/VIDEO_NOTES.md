@@ -82,6 +82,6 @@ Terminal, code, docs, landing-page, and app-flow b-roll is kept outside the repo
 - Laravel CLI 0.4.0, `go.laravel.com` v0.1.1, Go 1.27.4
 - `laravel new … --go`: 23 s cold, 8 s warm. The app binary is 50 MB.
 - Integration: 435 lines of Go (AuthKit provider and session 206, handlers 96, find/link/create action 75, middleware 40, migration 18), plus a 78-line dashboard page
-- Tests: 268 lines, 16 AuthKit + 2 stock = 18 green in ~0.7 s
+- Tests: 268 lines, 16 AuthKit + 2 stock = 18 green in ~0.5 s
 - First build: 0 compile errors and 0 vet warnings. First test run: 1 failure (my own assertion on query-parameter order). CI caught one unformatted line in the tests.
 - Unclaimed env provisioning: ~2 s. Access token lifetime: 300 s. A real refresh added ~289 ms to that request.

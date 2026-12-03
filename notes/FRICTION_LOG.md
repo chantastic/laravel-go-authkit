@@ -73,6 +73,7 @@ The AuthKit issues are the same ones the Rust run hit, with one important correc
 - **`social.OAuth2.User` gets only the `Token`,** not the raw token response, same as Rust's `Tokens`. Providers that return the profile inline (WorkOS, Slack) need an extra request.
 - **Two documented ways to add a provider.** The social-login guide uses `Register: … app.SocialProvider(…)`, while the `social.OAuth2` godoc points at `laravel.Options.SocialProviders`. Both work. One canonical way in the godoc would help.
 - **The Laravel CLI switches to JSON output when it detects a coding agent** (`CLAUDECODE`, `AI_AGENT`, …): `laravel new` printed `{"success":true,…}` instead of its normal output. That's sensible, but surprising when an agent drives a terminal recording for humans. Unset those variables first.
+- **Tests silently depend on `.env`.** `tests/tests.go` doesn't set `DATABASE_URL`, so `RefreshDatabase` reads it from the gitignored `.env`. Tests passed locally and failed in CI (`RefreshDatabase needs a database`). Fix: pin `"DATABASE_URL": "sqlite::memory:"` in `tests/tests.go`, as the packages guide does.
 - `laravel dev` prints air's `build.bin is deprecated; set build.entrypoint instead` warning on every start.
 - Feature tests log a Vite "manifest can't be read" warning unless `npm run build` has run. Harmless but noisy.
 
