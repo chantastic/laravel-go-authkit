@@ -57,7 +57,7 @@ The AuthKit issues are the same ones the Rust run hit, with one important correc
 ### 7. There's no first-party Go story yet
 
 - `laravel new --help` still lists `--workos` under "PHP options" only, and `laravel new --go` has no auth scaffolding.
-- The integration here is 435 lines of app code (206 of it in `support/workos/`) plus 276 lines of tests. It's very packageable, and Laravel Go has a package mechanism (`Registrar.SocialProvider`) built for this.
+- The integration here is 435 lines of app code (206 of it in `support/workos/`) plus 268 lines of tests. It's very packageable, and Laravel Go has a package mechanism (`Registrar.SocialProvider`) built for this.
 - Opportunity: a `go.laravel.com`-compatible WorkOS package, or a WorkOS-maintained Go starter variant. `workos install` might already handle this; I didn't run it, because it's an AI-driven installer and the point here was to test the framework's own extension point.
 
 ### 8. AuthKit tokens sit in plaintext in the database session (FYI)
@@ -87,7 +87,7 @@ The AuthKit issues are the same ones the Rust run hit, with one important correc
 - `social.OAuth2` has `ClientSecret` and `RedirectURI` fields, so `WORKOS_API_KEY` and `WORKOS_REDIRECT_URL="${APP_URL}/authenticate"` map straight in. Rust needed a 20-line config-section override.
 - `FakeSocial` profiles carry a `Token` with a refresh token, so the refresh and revoke tests go through the real callback. Rust's fake couldn't set tokens, so those tests seeded the session by hand.
 - `client.Travel(10 * time.Minute)` plus `date.Now(ctx)` tests token expiry without sleeping, and `httpclienttest` fakes the refresh endpoint.
-- Zero compile errors on the first build (Rust: one borrow-checker error). 19 tests run in ~0.7 s.
+- Zero compile errors on the first build (Rust: one borrow-checker error). 18 tests run in ~0.5 s.
 - `laravel new --go` took 23 s cold (8 s warm) vs ~40 s for Rust, and the pure-Go SQLite driver needs no cgo.
 
 **Worse in Go:** no CI workflow in the scaffold, and the token exchange can't be faked at the HTTP layer (see the Laravel notes above).

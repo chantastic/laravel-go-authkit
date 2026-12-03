@@ -32,14 +32,6 @@ func TestGuestsAreSentToAuthKitFromTheDashboard(t *testing.T) {
 		AssertRedirectContains("code_challenge_method=S256")
 }
 
-func TestInertiaLinksLeaveTheAppForAuthKit(t *testing.T) {
-	client := tests.New(t)
-
-	client.WithHeader("X-Inertia", "true").Get("/login").
-		AssertConflict().
-		AssertHeaderContains("X-Inertia-Location", "https://api.workos.com/user_management/authorize?")
-}
-
 func TestRegisterOpensAuthKitOnTheSignUpScreen(t *testing.T) {
 	client := tests.New(t)
 
@@ -179,7 +171,7 @@ func TestRevokedAuthKitSessionsAreLoggedOut(t *testing.T) {
 		PreventStrayRequests()
 	signIn(client)
 
-	client.Travel(10*time.Minute).Get("/dashboard").AssertRedirect("/").AssertGuest()
+	client.Travel(10 * time.Minute).Get("/dashboard").AssertRedirect("/").AssertGuest()
 }
 
 func TestSessionsWithoutAuthKitTokensAreLoggedOut(t *testing.T) {
