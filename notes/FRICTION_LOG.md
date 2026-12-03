@@ -65,6 +65,11 @@ The AuthKit issues are the same ones the Rust run hit, with one important correc
 - Like the PHP kit, the app keeps `workos_access_token` and `workos_refresh_token` in the session. Laravel Go's default is `SESSION_DRIVER=database` and `SESSION_ENCRYPT=false`, so the refresh token is readable in the `sessions` table.
 - Not a bug, but worth a line in any AuthKit guide: set `SESSION_ENCRYPT=true` when storing refresh tokens in the session.
 
+### 9. Unclaimed environments can't be deleted
+
+- `workos profile provision` makes a new environment in about 2 s, so making a few while experimenting (or recording) is easy. But nothing deletes one: `workos profile remove` only drops the local profile ("does not delete or unclaim the environment in WorkOS"), `workos api ls environment` lists no delete endpoint, and the CLI doesn't say whether or when unclaimed environments expire.
+- Ask: a `workos profile destroy` (or `DELETE` with the environment's own API key) for unclaimed environments, and a documented expiry policy.
+
 ## Notes for the Laravel for Go team (FYI, not AuthKit)
 
 - **The scaffold ships no CI workflow.** `laravel new --rust` includes `.github/workflows/ci.yml`. `--go` doesn't, so I wrote one (gofmt, vet, test, plus the frontend checks).
