@@ -37,6 +37,19 @@ curl -X POST https://api.workos.com/user_management/redirect_uris \
 npx workos api /user_management/app_homepage_url -X PUT -d '{"url":"http://localhost:8000"}'
 ```
 
+## What AuthKit adds
+
+Laravel for Go's built-in social login covers Google, GitHub, and Microsoft. Through this one `social.OAuth2` provider, AuthKit's hosted page adds the methods below. Each is enabled in the WorkOS dashboard and needs no app changes.
+
+| | |
+| --- | --- |
+| Sign in | Email + password (with breached-password checks and email verification), Magic Auth email codes, passkeys |
+| Social | Google, Microsoft, GitHub, Apple, GitLab, LinkedIn, Slack, Salesforce, Vercel, Intuit, Xero |
+| Security | MFA (authenticator app), Radar bot and brute-force protection, user impersonation |
+| Enterprise | SAML/OIDC SSO routed by email domain, Directory Sync (SCIM), organizations, RBAC |
+
+This repo tested email + password end to end. A fresh unclaimed environment shows Google, Microsoft, GitHub, and Apple buttons out of the box. See the [AuthKit docs](https://workos.com/docs/authkit) for each method's setup.
+
 ## Where things are
 
 - `support/workos/workos.go`: the AuthKit provider, user fetch, token refresh, and logout URL

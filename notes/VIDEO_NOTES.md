@@ -69,13 +69,23 @@ Terminal, code, docs, landing-page, and app-flow b-roll is kept outside the repo
    - Redirect URI: `POST /user_management/redirect_uris` with the env API key.
    - Demo: welcome → Log in → hosted AuthKit → dashboard with real `user_…` and `session_…` IDs. Then Register → AuthKit opens on Sign up.
 
-9. **Gotchas segment** (60s). This is the new-information part:
+9. **What that one provider buys you** (45s). This is the part most interesting to Laravel developers:
+   - Laravel for Go's built-in social login has Google, GitHub, and Microsoft, plus your own password tables. AuthKit puts all of the below behind the same `social.OAuth2` provider. Each one is a dashboard toggle that shows up on the hosted page, with no new routes or handlers.
+   - **Sign-in methods:** email + password (on by default, breached passwords rejected, email verification always on), Magic Auth (6-digit email code), passkeys (hosted UI only), and social login: Google, Microsoft, GitHub, Apple, GitLab, LinkedIn, Slack, plus Salesforce, Vercel, Intuit, and Xero.
+   - **On top of any method:** MFA with an authenticator app (TOTP; a passkey also satisfies it).
+   - **Enterprise:** SAML/OIDC SSO routed by email domain, Directory Sync (SCIM), organizations, and RBAC.
+   - **Ops:** Radar bot and brute-force protection, user impersonation from the dashboard, and CLI device-flow auth.
+   - The cost: free up to 1M MAU (the PHP starter-kit docs also say this).
+   - Be honest on camera: only email + password was exercised for real. The unclaimed env's sign-in page *showed* Google, Microsoft, GitHub, and Apple buttons. Google and GitHub have WorkOS default credentials in staging, so they work before you create an OAuth app. Production needs your own.
+   - Docs: https://workos.com/docs/authkit/hosted-ui, plus `/email-password`, `/magic-auth`, `/passkeys`, `/social-login`, `/mfa`, `/sso`, `/radar`, `/impersonation`, and `/cli-auth` under https://workos.com/docs/authkit/
+
+10. **Gotchas segment** (60s). This is the new-information part:
    - Logout in a fresh unclaimed env → `app-homepage-url-not-found` (same as Rust).
    - **The fix I missed last time:** `workos api /user_management/app_homepage_url -X PUT -d '{"url":"http://localhost:8000"}'` works with the API key, and logout lands back on the app. `workos install` does this for you, but `profile provision` doesn't, `config homepage-url set` refuses the key, and `workos api ls homepage` can't find the endpoint.
    - `return_to` is still ignored.
    - `@example.com` belongs to the seeded Test Organization's SSO, so use another domain for demo users.
 
-10. **Outro**
+11. **Outro**
     - Repo link. Rust vs Go scorecard: same extension point, fewer lines of glue, zero compile errors. "Laravel team: `--workos` for `--go`?"
 
 ## Numbers worth saying on camera
