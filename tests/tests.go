@@ -25,6 +25,12 @@ func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 			"SESSION_DRIVER":       "memory",
 			"SMS_SENDER":           "log",
 			"WORKFLOW_STORE":       "memory",
+
+			"WORKOS_API_URL":             "https://api.workos.com",
+			"WORKOS_CLIENT_ID":           "client_TEST",
+			"WORKOS_API_KEY":             "sk_test_TEST",
+			"WORKOS_REDIRECT_URL":        "http://localhost:8000/authenticate",
+			"WORKOS_LOGOUT_REDIRECT_URL": "",
 		}),
 		laraveltest.RefreshDatabase,
 	}, with...)

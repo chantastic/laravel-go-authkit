@@ -5,7 +5,7 @@ import (
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
 	"go.laravel.com/db"
-	"go.laravel.com/db/postgres"
+	"go.laravel.com/db/sqlite"
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
@@ -19,10 +19,16 @@ import (
 	"app/resources"
 	"app/routes"
 	"app/services"
+	"app/support/workos"
 )
 
 func Options() laravel.Options {
 	return laravel.Options{
+		Register: func(app *laravel.Registrar) error {
+			app.SocialProvider(workos.Provider, workos.FromEnv(app.Env()).SocialProvider())
+
+			return nil
+		},
 		Routes: laravel.Routes{
 			Web:      routes.Web,
 			API:      routes.API,
@@ -39,7 +45,7 @@ func Options() laravel.Options {
 		},
 		Views: resources.Views,
 
-		Drivers:    []db.Driver{postgres.Driver},
+		Drivers:    []db.Driver{sqlite.Driver},
 		Migrations: migrations.All,
 		Schema:     schema.Dumps,
 		Seeders:    seeders.All,
@@ -56,6 +62,7 @@ func Options() laravel.Options {
 func share(r *web.Request) (inertia.Props, error) {
 	return inertia.Props{
 		"name":   config.From(r).App.Name,
+		"auth":   inertia.Props{"user": models.CurrentUser(r)},
 		"status": r.Session().Get("status"),
 	}, nil
 }
