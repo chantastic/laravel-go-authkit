@@ -1,34 +1,53 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+<img src="assets/icon.svg" width="64" height="64" alt="">
 
-## About Laravel
+# laravel-go-authkit
 
-Laravel for Go is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+[WorkOS AuthKit](https://authkit.com) in a [Laravel for Go](https://laravel.com/go) app (`go.laravel.com` v0.1.1), built on launch day.
 
-- [Simple, fast routing engine](https://laravel.com/go/docs/routing).
-- Expressive [request validation](https://laravel.com/go/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/go/docs/session) and [cache](https://laravel.com/go/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/go/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/go/docs/migrations).
-- [Robust background job processing](https://laravel.com/go/docs/queues).
-- [Concurrent task management](https://laravel.com/go/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/go/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/go/docs/broadcasting).
-- Modern full-stack frontend integration with [Inertia](https://laravel.com/go/docs/inertia).
+AuthKit plugs into Laravel's social login as a custom `social.OAuth2` provider, so the framework handles OAuth state, PKCE, the code exchange, and test fakes. It uses the same `.env` keys and routes as Laravel's PHP WorkOS starter kit. This is the Go sibling of [laravel-rust-authkit](https://github.com/chantastic/laravel-rust-authkit).
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Route | What it does |
+| --- | --- |
+| `GET /login` | Redirects to AuthKit (also where `auth.Authenticate` sends guests) |
+| `GET /register` | Redirects to AuthKit's sign-up screen (`screen_hint=sign-up`) |
+| `GET /authenticate` | AuthKit callback: finds, links, or creates the user and logs them in |
+| `GET /dashboard` | Protected. `ValidateWorkOSSession` refreshes the AuthKit session or logs out |
+| `POST /logout` | Logs out locally, then ends the AuthKit session |
 
-## Learning Laravel
+## Setup
 
-Laravel for Go has extensive and thorough [documentation](https://laravel.com/go/docs), making it a breeze to get started with the framework. If you're new to Laravel for Go, start with the [installation guide](https://laravel.com/go/docs/installation).
+Needs Go 1.27+, Node.js, and the [Laravel CLI](https://laravel.com/go/docs/installation#installing-the-laravel-cli).
 
-## Code of Conduct
+```sh
+npm install
+cp .env.example .env
+laravel key:generate    # sets APP_KEY
+# then set WORKOS_CLIENT_ID and WORKOS_API_KEY in .env
+laravel migrate         # SQLite, no server needed
+laravel dev
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+No WorkOS account? `npx workos profile provision --json` creates an unclaimed environment and prints its API key and client ID. Then set the redirect URI and the app homepage URL (AuthKit sends users there after logout) with the environment's API key:
 
-## Security Vulnerabilities
+```sh
+curl -X POST https://api.workos.com/user_management/redirect_uris \
+  -H "Authorization: Bearer $WORKOS_API_KEY" -H "Content-Type: application/json" \
+  -d '{"uri":"http://localhost:8000/authenticate"}'
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+npx workos api /user_management/app_homepage_url -X PUT -d '{"url":"http://localhost:8000"}'
+```
 
-## License
+## Where things are
 
-Laravel for Go is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- `support/workos/workos.go`: the AuthKit provider, user fetch, token refresh, and logout URL
+- `support/workos/session.go`: the AuthKit tokens kept in the Laravel session
+- `bootstrap/app.go`: registers the provider with `app.SocialProvider`
+- `handlers/sessions/`, `handlers/registrations/`: login, callback, register, logout
+- `actions/users.go`: find by WorkOS ID, else link by verified email, else create
+- `middleware/workos.go`: port of PHP's `ValidateSessionWithWorkOS`
+- `tests/feature/authkit_test.go`: feature tests using `FakeSocial`, `httpclienttest`, and `Travel`
+- `notes/`: [friction log](notes/FRICTION_LOG.md) and [video notes](notes/VIDEO_NOTES.md)
+
+```sh
+go test ./...
+```
